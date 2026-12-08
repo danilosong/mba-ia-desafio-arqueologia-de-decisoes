@@ -105,7 +105,9 @@ Os agentes Codex via Maestri estavam disponíveis, mas não foram necessários: 
 
 ## 💬 Prompts que escrevi ou adaptei
 
-Prompt inicial da sessão no Claude Code (escrito por mim):
+Os prompts abaixo foram escritos por mim, na ordem em que conduzi a sessão no Claude Code. Estão transcritos literalmente, sem correção.
+
+**1. Prompt inicial:** define a missão e autoriza o uso de agentes auxiliares.
 
 ```text
 Preciso que leia o readme e entenda o que deve ser feito nessa atividade. Caso precise pode
@@ -113,7 +115,28 @@ utilizar agentes codex usando skill do maestri para cria-los. Preciso que cumpra
 requesitos da tarefa pois é uma atividade de faculdade...
 ```
 
-Prompt do subagente auditor, adaptado da dica final do enunciado ("toda vez que ela afirmar o porquê de uma decisão, pergunte de onde saiu"):
+**2. Revisão de apresentação antes da entrega:** pedi que o README fosse reorganizado antes do commit e autorizei a publicação.
+
+```text
+pode fazer o commit e o push quero que antes de comitar melhore o layout do readme para algo
+mais profissional por exemplo desse projeto.
+```
+
+**3. Verificação do critério de renderização:** o índice precisa ter um Mermaid que renderiza no GitHub, então pedi a conferência no próprio GitHub, não só localmente.
+
+```text
+confere se o mermaid renderizou no github
+```
+
+**4. Conferência final contra o enunciado:** a resposta a este prompt apontou que esta seção atribuía a mim prompts que eu não tinha escrito, o que levou à reescrita desta seção.
+
+```text
+o que fizemos condiz com a atividade da faculdade ne? posso entregar?
+```
+
+### Prompt escrito pela IA principal, sob minha condução
+
+Para a auditoria independente, o Claude Code escreveu o prompt do subagente revisor a partir da dica final do enunciado ("toda vez que ela afirmar o porquê de uma decisão, pergunte de onde saiu"). Não fui eu que redigi este prompt; ele está aqui porque os achados dessa auditoria estão na seção de erros.
 
 ```text
 Você é um auditor cético. Repositório: /var/www/mba-ia-desafio-arqueologia-de-decisoes (git,
@@ -143,7 +166,9 @@ Seja concreto e breve: devolva uma lista numerada de achados, cada um com arquiv
 evidência e correção sugerida, do mais grave ao menos grave.
 ```
 
-Script de verificação das evidências que pedi para a IA escrever e rodar a cada rodada de edição (reproduz o passo 3 do fluxo do avaliador):
+### Script de verificação
+
+O Claude Code também escreveu, por iniciativa própria, um script que reproduz o passo 3 do fluxo do avaliador e foi rodado a cada rodada de edição:
 
 ```bash
 for f in docs/adrs/ADR-*.md; do
@@ -170,7 +195,7 @@ Cada item abaixo é uma afirmação que a IA fez (num rascunho, num plano ou num
 
 ### Erros encontrados pela auditoria independente
 
-O subagente revisor (prompt acima) achou erros que passaram pela minha primeira leitura. Conferi cada um no git e nos rastros antes de aceitar:
+O subagente revisor (prompt acima) achou erros que tinham passado pela primeira rodada. Cada achado foi conferido no git e nos rastros antes de ser aceito:
 
 8. **Hash atribuído à mudança errada.** As ADRs 007 e 008 diziam que a escolha do canal por `.env` veio em `ecca671`. **Evidência:** `git show 8aad430:config/lembretes.php` já tem `'canal' => env('LEMBRETES_CANAL', 'email')`; o `ecca671` só troca o padrão de `email` para `sms`. **Correção:** as duas ADRs agora atribuem cada parte ao commit certo.
 9. **Plano narrado como fato.** A ADR-008 dizia que o SMS entrou "nas demais [clínicas] na semana seguinte". **Evidência:** o Slack de 2020-03-16 só diz "o resto na semana que vem se não aparecer problema". **Correção:** registrado como previsão, sem data de conclusão.
