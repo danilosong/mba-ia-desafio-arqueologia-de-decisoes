@@ -100,7 +100,7 @@ Os agentes Codex via Maestri estavam disponíveis, mas não foram necessários: 
 5. **ADRs em ordem cronológica**, cada uma com contexto, opções consideradas, decisão, consequências positivas e negativas, relações e evidências. Onde a fonte não responde, Needs Input dizendo o que falta saber.
 6. **Índice** com linha do tempo, Mermaid e descartes.
 7. **HLD a partir do código do HEAD**, não do `docs/ARQUITETURA.md` (que é de 2019 e descreve um sistema que não existe mais). Conferi `docker-compose.yml`, `docker/`, `routes/`, `app/`, `config/` e as migrations.
-8. **C4** derivado do HLD (o gerador do curso parte de um FDD, que não existe aqui; entreguei a ele o próprio HLD e o `docker-compose.yml` como insumo).
+8. **C4** escrito diretamente em PlantUML a partir do HLD e do `docker-compose.yml`. Os plugins de ADR e de C4 do curso ([devfullcycle/claude-mkt-place](https://github.com/devfullcycle/claude-mkt-place)) não foram usados: o gerador de ADRs, segundo o enunciado, traduz status e Needs Input, usa outro formato de data e não cita commits, e o gerador de C4 parte de um FDD, que este repositório não tem. Preferi seguir o formato pedido desde o primeiro rascunho.
 9. **Verificação**: script de evidências, revisão independente por subagente e `plantuml -checkonly`.
 
 ## 💬 Prompts que escrevi ou adaptei
