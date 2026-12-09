@@ -1,7 +1,7 @@
 # ADR-011: Migração da VPS para a AWS com serviços gerenciados
 
 - **Status:** Accepted
-- **Data:** 2021-05-11
+- **Data:** 2021-06-07
 - **Decisores:** Needs Input (a migração é anunciada por Rafael Lima; não há registro de quem decidiu nem quando)
 - **Relações:**
   - relates to [ADR-006](ADR-006-fila-redis-com-worker-dedicado-para-lembretes.md)
@@ -21,7 +21,7 @@ A decisão de sair da VPS aparece nas fontes **só depois de executada**: "pra r
 
 Migrar a produção para a AWS, usando serviços gerenciados para banco (RDS PostgreSQL) e Redis (ElastiCache). O estado resultante é descrito no postmortem de 2022: Postgres gerenciado (RDS), duas instâncias da aplicação atrás de um balanceador, um contêiner de worker, Redis gerenciado (ElastiCache) para fila e sessões, Sentry para erros e deploy por pipeline (`docs/postmortems/2022-04-12-deploy-travado.md`).
 
-A data registrada é a do commit `69b2887` (2021-05-11, "configuração para rodar atrás do load balancer": `TrustProxies` passa a confiar em `'*'` e o log vai para `stderr`). **Atenção:** a ligação desse commit com a AWS é inferência, não fonte: a mensagem não cita a AWS; ele foi escolhido porque prepara a aplicação para o balanceador que o postmortem descreve na AWS e é o registro mais antigo compatível com a migração. A data real da decisão é Needs Input. A migração terminou em 2021-06-04 (a "sexta" da mensagem de 2021-06-07). Seguiram-se `cad4e26` (2021-06-08, remove o script de deploy, o crontab e o supervisor da VPS), `d93c79b` (2021-06-15, scheduler em contêiner próprio com `schedule:work`) e `3f8c39d` (2021-06-22, rota `/health`).
+A data registrada é a do anúncio de 2021-06-07 no Slack, que confirma a migração para a AWS e informa que ela terminou na sexta-feira anterior. O commit `69b2887` (2021-05-11) registra apenas a preparação para rodar atrás de um balanceador. Depois do anúncio vieram `cad4e26` (2021-06-08, remoção do script de deploy, do crontab e do supervisor da VPS), `d93c79b` (2021-06-15, scheduler em contêiner próprio com `schedule:work`) e `3f8c39d` (2021-06-22, rota `/health`).
 
 **Needs Input — motivo e data da decisão:** as fontes não dizem por que a empresa saiu da VPS nem quando isso foi decidido. Fatos anteriores que podem estar relacionados, mas que **nenhuma fonte liga à migração**: o Postgres "apertado na VPS de tarde" (2020-02-12), o SMTP da VPS lento (2020-02-11) e o disco da VPS a 85% (2020-05-06). Não é possível afirmar que algum deles tenha sido o motivo. Também falta saber se a reavaliação do SQS prometida em 2020 aconteceu: a fila continuou em Redis, agora no ElastiCache.
 

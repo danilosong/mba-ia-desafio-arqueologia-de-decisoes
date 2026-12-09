@@ -18,7 +18,7 @@ Para o retrato do sistema **hoje**, leia o [HLD](../HLD.md) e os [diagramas C4](
 | [ADR-008](ADR-008-lembretes-por-sms-com-twilio.md) | Lembretes por SMS com o provedor Twilio | Accepted | 2020-03-10 | depends on 007; amended by 016 |
 | [ADR-009](ADR-009-api-rest-versionada-na-url.md) | API REST no próprio monólito, com a versão na URL (`/api/v1`) | Accepted | 2021-02-17 | depends on 001 |
 | [ADR-010](ADR-010-autenticacao-da-api-com-sanctum.md) | Autenticação da API com tokens opacos do Laravel Sanctum | Accepted | 2021-02-17 | depends on 009 |
-| [ADR-011](ADR-011-migracao-da-vps-para-aws.md) | Migração da VPS para a AWS com serviços gerenciados | Accepted | 2021-05-11 | relates to 006 |
+| [ADR-011](ADR-011-migracao-da-vps-para-aws.md) | Migração da VPS para a AWS com serviços gerenciados | Accepted | 2021-06-07 | relates to 006 |
 | [ADR-012](ADR-012-anexos-no-s3-com-url-temporaria.md) | Anexos no S3, com download por URL pré-assinada temporária | Accepted | 2021-08-10 | supersedes 005; depends on 011 |
 | [ADR-013](ADR-013-sessoes-e-cache-no-redis.md) | Sessões (e cache) da aplicação no Redis | Accepted | 2021-08-10 | depends on 006; relates to 012 |
 | [ADR-014](ADR-014-criptografia-de-campos-sensiveis.md) | Criptografia em nível de campo para CPF e notas clínicas, com hash HMAC do CPF | Accepted | 2022-05-04 | — |

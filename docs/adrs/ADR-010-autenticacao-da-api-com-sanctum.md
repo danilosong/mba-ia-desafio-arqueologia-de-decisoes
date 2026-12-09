@@ -34,12 +34,13 @@ No modelo de 2021, a tabela de tokens ficava no schema da clínica e o app envia
 ### Positivas
 
 - Revogação simples: apagar o registro do token.
-- Um token por dispositivo (o login aceita o nome do `dispositivo`), o que permite revogar um aparelho sem afetar os outros.
+- Cada token pode ser revogado individualmente sem invalidar os demais.
 - Sem dependência de terceiro além do próprio ecossistema Laravel.
 
 ### Negativas
 
 - Revogar exige que o token esteja guardado no banco ("token opaco guardado no banco", Rafael): a tabela `personal_access_tokens` passa a fazer parte do modelo de dados e, em 2021, criou a dúvida sobre em qual schema ela ficaria (Beatriz, 2021-02-18).
+- No HEAD, `AuthController::store` usa o campo opcional `dispositivo` como nome do token e emite um novo a cada login bem-sucedido. O login não revoga tokens anteriores com o mesmo nome, e a tabela não exige unicidade por paciente e nome. Assim, um paciente pode ter vários tokens com o mesmo nome de dispositivo.
 - No HEAD, `config/sanctum.php` tem `'expiration' => null`, ou seja, tokens não expiram por tempo; a revogação depende de ação explícita. **Needs Input:** as fontes não dizem se a ausência de expiração foi intencional.
 
 ## Evidências

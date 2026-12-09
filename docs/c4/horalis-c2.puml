@@ -17,7 +17,7 @@ System_Ext(twilio, "Twilio", "Lembretes por SMS (fallback).")
 System_Ext(sentry, "Sentry", "Monitoramento de erros.")
 
 System_Boundary(horalis, "Horalis") {
-    Container(lb, "Balanceador de carga", "AWS", "Distribui as requisições entre as instâncias da aplicação. Usa GET /health.")
+    Container(lb, "Balanceador de carga", "AWS", "Distribui as requisições entre as instâncias da aplicação.")
     Container(nginx, "Servidor web", "nginx 1.27", "Serve public/ e encaminha PHP via FastCGI. gzip.")
     Container(web, "Aplicação web", "PHP 8.2, Laravel 10, PHP-FPM", "Painel em Blade (sessão) e API REST /api/v1 (Sanctum). Tenancy por tenant_id.")
     Container(scheduler, "Scheduler", "PHP 8.2, Laravel 10 (schedule:work)", "Dispara lembretes:enfileirar a cada 10 minutos.")

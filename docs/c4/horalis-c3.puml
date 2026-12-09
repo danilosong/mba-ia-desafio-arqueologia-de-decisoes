@@ -23,7 +23,7 @@ ContainerDb(s3, "Armazenamento de anexos", "Amazon S3", "Bucket privado.")
 Container_Boundary(laravel, "Aplicação Laravel (PHP 8.2, Laravel 10)") {
     Component(painel, "Controllers do painel", "Laravel controllers + Blade (routes/web.php)", "Login por sessão, agenda, agendamentos, pacientes, profissionais, lista de espera, /health.")
     Component(api, "Controllers da API v1", "Laravel controllers + API Resources (routes/api.php)", "Token do paciente, horários livres, listar/marcar/reagendar/cancelar.")
-    Component(auth, "Autenticação", "Guarda de sessão + Laravel Sanctum", "Sessão da equipe; token opaco por dispositivo para o paciente.")
+    Component(auth, "Autenticação", "Guarda de sessão + Laravel Sanctum", "Sessão da equipe; token opaco para o paciente, com nome de dispositivo opcional.")
     Component(tenancy, "Tenancy", "Middleware IdentificarTenant, TenantContext, TenantScope, BelongsToTenant", "Define a clínica da requisição e filtra/preenche tenant_id nos models.")
     Component(models, "Models de domínio", "Eloquent", "Tenant, User, Paciente, Profissional, Servico, Disponibilidade, Bloqueio, Agendamento, Anexo, ListaEspera. Casts encrypted em cpf e notas_clinicas.")
     Component(disponibilidade, "Serviço de disponibilidade", "App\\Agenda\\Disponibilidade", "Horários livres, conflitos, bloqueios e feriados.")

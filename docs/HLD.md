@@ -76,7 +76,7 @@ Não existem mais: Mailhog/SMTP (`9ca4b39`, `MAIL_MAILER=log`), Meilisearch (rev
 |------------|------|------------------|
 | Rotas web e controllers do painel | `routes/web.php`, `app/Http/Controllers/*Controller.php`, `resources/views/` | Login por sessão, agenda do dia, novo agendamento e mudança de status, pacientes (lista, ficha, busca por CPF), anexos, profissionais, lista de espera. |
 | Rotas e controllers da API v1 | `routes/api.php`, `app/Http/Controllers/Api/V1/`, `app/Http/Resources/AgendamentoResource.php` | Token do paciente, horários livres, agendamentos do paciente (listar, criar/reagendar, cancelar). |
-| Autenticação | guarda de sessão do Laravel (painel); `laravel/sanctum` (API); `app/Http/Controllers/Auth/LoginController.php`, `Api/V1/AuthController.php` | Sessão no Redis para a equipe; token opaco por dispositivo para o paciente. |
+| Autenticação | guarda de sessão do Laravel (painel); `laravel/sanctum` (API); `app/Http/Controllers/Auth/LoginController.php`, `Api/V1/AuthController.php` | Sessão no Redis para a equipe; token opaco para o paciente, com nome de dispositivo opcional. |
 | Tenancy | `app/Http/Middleware/IdentificarTenant.php` (alias `tenant`), `app/Tenancy/TenantContext.php`, `TenantScope.php`, `BelongsToTenant.php` | Identifica a clínica pelo `tenant_id` do usuário ou do paciente dono do token, guarda no `TenantContext` e filtra/preenche `tenant_id` em todos os models da clínica. |
 | Serviço de disponibilidade | `app/Agenda/Disponibilidade.php` | Horários livres por faixa de disponibilidade, conflitos, bloqueios e feriados (`config/feriados.php`). |
 | Anexos | `app/Anexos/ArmazenamentoAnexos.php`, `AnexoController` | Grava no disco `s3` em `tenants/{tenant}/agendamentos/{id}/{uuid}.{ext}` e gera URL temporária de 10 minutos. |
@@ -99,7 +99,7 @@ Não existem mais: Mailhog/SMTP (`9ca4b39`, `MAIL_MAILER=log`), Meilisearch (rev
 
 ### 4.2 API do app do paciente
 
-1. `POST /api/v1/auth/token` com e-mail, senha, slug da clínica e nome do dispositivo: o controller define o tenant pelo slug, confere a senha do paciente e devolve um token Sanctum (`Bearer`).
+1. `POST /api/v1/auth/token` com e-mail, senha, slug da clínica e nome opcional do dispositivo: o controller define o tenant pelo slug, confere a senha do paciente e emite um novo token Sanctum (`Bearer`).
 2. Demais rotas: `auth:sanctum` resolve o paciente pelo token; `tenant` define o `TenantContext` pelo `tenant_id` do paciente; limite de 60 requisições/minuto por usuário ou IP.
 3. `POST /api/v1/agendamentos`: abre transação, trava o profissional (`lockForUpdate`), verifica conflito (409) e se o horário está entre os livres no fuso da clínica (422); cria o agendamento e, se vier `reagendar_de`, cancela o anterior.
 
@@ -137,7 +137,7 @@ Fora do banco: objetos dos anexos no S3; fila, sessões, cache e travas no Redis
 
 | Método e rota | Autenticação | Descrição |
 |---------------|--------------|-----------|
-| `POST /api/v1/auth/token` | — | Login do paciente (`email`, `senha`, `clinica`, `dispositivo`); devolve token Bearer. |
+| `POST /api/v1/auth/token` | — | Login do paciente (`email`, `senha` e `clinica` obrigatórios, `dispositivo` opcional). Emite um token Bearer. |
 | `GET /api/v1/horarios` | Bearer (Sanctum) | Horários livres de um profissional/serviço numa data (rejeita data no passado). |
 | `GET /api/v1/agendamentos` | Bearer | Agendamentos do paciente, paginados (20). |
 | `POST /api/v1/agendamentos` | Bearer | Marca (ou reagenda, com `reagendar_de`); 409 se o horário foi ocupado, 422 se fora da agenda. |
@@ -172,7 +172,7 @@ Com os drivers em `log` (padrão do `.env.example`), os canais registram a mensa
 
 - **Isolamento entre clínicas:** escopo global `TenantScope` por `tenant_id`, definido pelo middleware `tenant`; testes `tests/Feature/Tenancy/IsolamentoEntreClinicasTest.php` e `IdentificarTenantTest.php` ([ADR-015](adrs/ADR-015-schema-unico-com-tenant-id.md)).
 - **Dados sensíveis:** `cpf` e `notas_clinicas` cifrados pela aplicação (cast `encrypted`, chave `APP_KEY`); busca por CPF via HMAC-SHA256 com `CPF_HASH_KEY`, separada do banco; `cpf`, `cpf_hash` e `senha` ocultos na serialização ([ADR-014](adrs/ADR-014-criptografia-de-campos-sensiveis.md)).
-- **Autenticação:** equipe por sessão (cookie cifrado, CSRF); paciente por token Sanctum opaco, um por dispositivo, revogável apagando o registro ([ADR-010](adrs/ADR-010-autenticacao-da-api-com-sanctum.md)); senhas com hash (`'hashed'`).
+- **Autenticação:** a equipe usa sessão com cookie cifrado e proteção CSRF. Cada login do paciente emite um token Sanctum opaco, revogável apagando seu registro. O nome opcional do dispositivo pode se repetir em vários tokens ([ADR-010](adrs/ADR-010-autenticacao-da-api-com-sanctum.md)). As senhas são armazenadas com hash (`'hashed'`).
 - **Anexos:** bucket sem acesso público, com criptografia e role restrita a put/get (Slack, 2021-08-10); download só por URL assinada de 10 minutos; upload limitado a 10 MB e a `pdf,jpg,jpeg,png,txt` ([ADR-012](adrs/ADR-012-anexos-no-s3-com-url-temporaria.md)).
 - **API:** limite de 60 requisições/minuto; o paciente só acessa os próprios agendamentos (`$request->user()->agendamentos()`).
 - **Fornecedores com dados de paciente:** Meta (WhatsApp) e Twilio recebem nome, telefone e dados da consulta na mensagem; o WhatsApp só é usado com opt-in (`aceita_whatsapp`) ([ADR-016](adrs/ADR-016-whatsapp-cloud-api-com-fallback-para-sms.md)).
@@ -181,7 +181,7 @@ Com os drivers em `log` (padrão do `.env.example`), os canais registram a mensa
 
 - **Erros:** Sentry (`sentry/sentry-laravel` ^4.1) integrado ao `app/Exceptions/Handler.php`; `SENTRY_TRACES_SAMPLE_RATE=0` no `.env.example` (sem tracing de performance). No incidente de 2022 o Sentry detectou o problema em dois minutos; um alerta por volume de erro foi ação do postmortem.
 - **Logs:** canal `stderr` (`LOG_CHANNEL=stderr`), coletado pelo ambiente de contêiner. Logs estruturados de negócio: mudança de status de agendamento (com usuário, de/para), aviso à lista de espera, falha de canal de lembrete (`Log::warning`) e mensagens dos canais em modo `log`.
-- **Saúde:** `GET /health` para o balanceador; healthchecks do compose para `app`, `postgres` e `redis`.
+- **Saúde:** a aplicação expõe `GET /health`. O Compose define healthchecks próprios para `app`, `postgres` e `redis`. **Needs Input:** a configuração do balanceador de produção não está versionada, e os rastros não informam qual verificação de saúde ele usa.
 - **Filas:** jobs que esgotam as tentativas vão para `failed_jobs` e podem ser reenviados com `queue:retry`.
 - **Ausências:** não há métricas de aplicação nem dashboards versionados; o tempo da fila e a taxa de entrega por canal não são medidos no código.
 
